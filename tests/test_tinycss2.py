@@ -672,6 +672,24 @@ def test_serialize_declarations():
     assert serialize(rules) == source
 
 
+def test_serialize_parse_errors():
+    # ParseError nodes for invalid declarations or rules, empty input and
+    # extra input serialize to nothing instead of raising TypeError.
+    assert serialize(parse_declaration_list(
+        'a{b} b: 1px', skip_comments=True)) == ''
+    assert serialize(parse_declaration_list(
+        'b|)', skip_comments=True)) == ''
+    assert serialize(parse_rule_list('a{b}]', skip_comments=True)) == 'a{b}'
+    assert serialize(parse_stylesheet(']]', skip_comments=True)) == ''
+    assert serialize([parse_one_component_value('')]) == ''
+    assert serialize([parse_one_component_value('a b')]) == ''
+    assert serialize([parse_one_declaration('b)')]) == ''
+    # Valid declarations around an invalid one are kept.
+    assert serialize(parse_declaration_list(
+        'color: red; ???; width: 1px', skip_comments=True)) == (
+        'color: red;  width: 1px;')
+
+
 def test_serialize_rules_with_functions():
     source = '''
         foo#bar.baz {
