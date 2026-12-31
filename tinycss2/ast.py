@@ -109,7 +109,12 @@ class ParseError(Node):
             write('url([bad url])')
         elif self.kind in ')]}':
             write(self.kind)
-        elif self.kind in ('eof-in-string', 'eof-in-url'):
+        elif self.kind in (
+                'eof-in-string', 'eof-in-url', 'empty', 'invalid',
+                'extra-input'):
+            # These errors have no CSS representation: the invalid
+            # declaration or rule they stand for is dropped, as in
+            # CSS error recovery.
             pass
         else:  # pragma: no cover
             raise TypeError('Can not serialize %r' % self)
